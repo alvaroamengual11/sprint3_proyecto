@@ -1,0 +1,51 @@
+================================================================================
+GUÍA RÁPIDA DE COMANDOS MANUALES (COPIAR Y PEGAR)
+================================================================================
+
+--------------------------------------------------------------------------------
+FASE ACTUAL: SIMULACIÓN NAVEGACIÓN (NAV2 + RVIZ + ESTIMACIÓN DE POSE)
+--------------------------------------------------------------------------------
+
+[Terminal 1] Abrir Gazebo con el mundo virtual:
+export TURTLEBOT3_MODEL=burger
+ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+
+[Terminal 2] Ejecutar nodo de navegación (carga el mapa y abre RViz):
+export TURTLEBOT3_MODEL=burger
+ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=True map:=$HOME/map.yaml
+
+[Terminal 3] Teleoperación para afinar la localización inicial:
+export TURTLEBOT3_MODEL=burger
+ros2 run turtlebot3_teleop teleop_keyboard
+
+Pasos en RViz2:
+ 1. Pulsa "2D Pose Estimate" arriba en la barra.
+ 2. Haz clic en el centro donde está el robot y arrastra la flecha verde hacia adelante.
+ 3. En la Terminal 3, dale a 'w' y 'x' un poquito para mover el robot adelante y atrás:
+    verás cientos de flechitas verdes que se van juntando sobre el robot hasta que el láser
+    coincide exactamente con las paredes negras del mapa.
+ 4. Pulsa Ctrl+C en la Terminal 3 para cerrar la teleoperación.
+ 5. Pulsa "2D Goal Pose" (o "2D Nav Goal") en RViz, haz clic en el destino deseado y arrastra
+    la flecha hacia donde quieras que mire al llegar: ¡el robot navegará solo esquivando obstáculos!
+
+
+--------------------------------------------------------------------------------
+FASE ANTERIOR: SLAM, ODOMETRÍA Y GUARDAR MAPA
+--------------------------------------------------------------------------------
+[Terminal 1] ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+[Terminal 2] ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
+[Terminal 3] ros2 run turtlebot3_teleop teleop_keyboard
+[Terminal 4] ros2 run nav2_map_server map_saver_cli -f ~/map
+[Terminal 5] eog ~/map.pgm
+
+
+--------------------------------------------------------------------------------
+ACTIVIDAD DE TF2 Y RVIZ (ROBOT DIFERENCIAL)
+--------------------------------------------------------------------------------
+[Terminal 1] ros2 run tf2_ros static_transform_publisher 2 1 0 0.785 0 0 world robot_1
+[Terminal 2] ros2 run tf2_ros static_transform_publisher 1 0 0 0 0 0 robot_1 robot_2
+[Terminal 3] ros2 run tf2_ros static_transform_publisher 0 0.5 0 0 0 0 robot_1 l_wheel_1
+[Terminal 4] ros2 run tf2_ros static_transform_publisher 0 -0.5 0 0 0 0 robot_1 r_wheel_1
+[Terminal 5] ros2 run tf2_ros static_transform_publisher 0 0.5 0 0 0 0 robot_2 l_wheel_2
+[Terminal 6] ros2 run tf2_ros static_transform_publisher 0 -0.5 0 0 0 0 robot_2 r_wheel_2
+[Terminal 7] rviz2
